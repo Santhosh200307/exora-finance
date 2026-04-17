@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exora — Corporate Finance Tracker</title>
+  <meta name="description" content="Exora Finance Tracker — manage all company transactions, auto-payments, and ledger entries.">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Jost:wght@300;400;500;600;700&family=Press+Start+2P&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+  <!-- Gold top bar -->
+  <div class="gold-bar"></div>
+
+  <div class="app">
+
+    <!-- ── SIDEBAR ─────────────────────────────── -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="logo-wrap-sidebar">
+          <svg class="logo-ring-sidebar" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <g fill="none" stroke="#aa44ff" stroke-width="3.5" stroke-linecap="round" filter="url(#glow-sidebar)">
+              <defs>
+                <filter id="glow-sidebar" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="2" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(0   50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(18  50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(36  50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(54  50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(72  50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(90  50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(108 50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(126 50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(144 50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(162 50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(180 50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(198 50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(216 50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(234 50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(252 50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(270 50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(288 50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(306 50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(324 50 50)" />
+              <line x1="50" y1="18" x2="50" y2="8" transform="rotate(342 50 50)" />
+            </g>
+          </svg>
+          <div class="logo-center-sidebar">
+            <div class="logo-dot-sidebar"></div>
+          </div>
+        </div>
+        <div>
+          <div class="brand-name-pixel" style="margin-top:2px;">EXORA</div>
+          <div class="brand-sub">Finance Tracker</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-page="dashboard" id="nav-dashboard" onclick="navigate('dashboard', this)">
+          <span class="nav-icon">◈</span> Dashboard
+        </button>
+        <button class="nav-item" data-page="add" id="nav-add" onclick="navigate('add', this)">
+          <span class="nav-icon">＋</span> Add Transaction
+        </button>
+        <button class="nav-item" data-page="ledger" id="nav-ledger" onclick="navigate('ledger', this)">
+          <span class="nav-icon">≡</span> Ledger
+        </button>
+        <button class="nav-item" data-page="autopay" id="nav-autopay" onclick="navigate('autopay', this)">
+          <span class="nav-icon">↻</span> Auto Payments
+        </button>
+        <button class="nav-item" data-page="settings" id="nav-settings" onclick="navigate('settings', this)">
+          <span class="nav-icon">⚙</span> Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-date" id="sideDate"></div>
+        <div class="fiscal-badge">FY 2025–2026</div>
+      </div>
+    </aside>
+
+    <!-- ── MAIN ────────────────────────────────── -->
+    <main class="main">
+
+      <!-- Top bar -->
+      <div class="topbar">
+        <div class="topbar-title" id="pageTitle">Dashboard</div>
+        <div class="topbar-right">
+          <div class="search-wrap" id="globalSearchWrap" style="display:none">
+            <span class="search-ico">⌕</span>
+            <input class="search-input" type="text" id="globalSearch" placeholder="Search transactions..."
+              oninput="searchChanged()">
+          </div>
+          <button class="icon-btn" id="btn-print" onclick="window.print()" title="Print / Export PDF">🖨</button>
+          <button class="icon-btn" id="btn-refresh" onclick="refresh()" title="Refresh">⟳</button>
+          <button class="icon-btn" id="btn-logout" onclick="doLogout()" title="Logout"
+            style="color:#e05c5c;border-color:rgba(224,92,92,0.3)">⏻</button>
+        </div>
+      </div>
+
+      <!-- ── PAGE: DASHBOARD ────────────────────── -->
+      <section class="page active" id="page-dashboard">
+
+        <div class="kpi-grid">
+          <div class="kpi net">
+            <div class="kpi-label"><span class="kpi-dot"></span>Net Balance</div>
+            <div class="kpi-value" id="kBalance">₹0.00</div>
+            <div class="kpi-sub" id="kTxTotal">0 transactions</div>
+          </div>
+          <div class="kpi ink">
+            <div class="kpi-label"><span class="kpi-dot"></span>Total Inflow</div>
+            <div class="kpi-value" id="kInflow">₹0.00</div>
+            <div class="kpi-sub" id="kInCount">0 entries</div>
+          </div>
+          <div class="kpi outk">
+            <div class="kpi-label"><span class="kpi-dot"></span>Total Outflow</div>
+            <div class="kpi-value" id="kOutflow">₹0.00</div>
+            <div class="kpi-sub" id="kOutCount">0 entries</div>
+          </div>
+          <div class="kpi autok">
+            <div class="kpi-label"><span class="kpi-dot"></span>Auto Payments</div>
+            <div class="kpi-value" id="kAuto">₹0.00</div>
+            <div class="kpi-sub" id="kAutoCount">0 recurring</div>
+          </div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Recent Transactions</div>
+              <button class="link-btn" id="btn-view-all"
+                onclick="navigate('ledger', document.getElementById('nav-ledger'))">View All →</button>
+            </div>
+            <div id="recentList"><div class="loading">Loading...</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Category Breakdown</div>
+            </div>
+            <div id="catBreakdown"><div class="loading">Loading...</div></div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ── PAGE: ADD TRANSACTION ───────────────── -->
+      <section class="page" id="page-add">
+        <div class="form-wrap">
+          <div class="form-card">
+            <div class="form-card-head">
+              <div class="form-card-title">New Transaction</div>
+              <div class="form-card-sub">Record financial activity for Exora</div>
+            </div>
+
+            <div class="form-body">
+              <div class="type-tabs">
+                <button class="ttab active tin" id="tabIn" onclick="setType('in')">↑ Money In</button>
+                <button class="ttab tout" id="tabOut" onclick="setType('out')">↓ Money Out</button>
+                <button class="ttab tauto" id="tabAuto" onclick="setType('auto')">↻ Auto Pay</button>
+              </div>
+
+              <div class="form-row two">
+                <div class="field">
+                  <label>Company / Entity <span class="req">*</span></label>
+                  <input type="text" id="fCo" placeholder="e.g. Exora Holdings, Client ABC" list="coList" />
+                  <datalist id="coList"></datalist>
+                </div>
+                <div class="field">
+                  <label>Amount (₹) <span class="req">*</span></label>
+                  <div class="amt-row">
+                    <div class="currency-box">₹</div>
+                    <input type="number" id="fAmt" placeholder="0.00" min="0" step="0.01" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row two">
+                <div class="field">
+                  <label>Category</label>
+                  <select id="fCat">
+                    <option value="">Select category...</option>
+                    <optgroup label="Business Operations">
+                      <option>Office &amp; Rent</option>
+                      <option>Utilities</option>
+                      <option>Insurance</option>
+                      <option>Legal &amp; Compliance</option>
+                      <option>Miscellaneous Operations</option>
+                    </optgroup>
+                    <optgroup label="Employee Salaries">
+                      <option>Full-Time Salary</option>
+                      <option>Contractor / Freelance</option>
+                      <option>Bonus &amp; Commission</option>
+                      <option>Benefits &amp; Allowances</option>
+                    </optgroup>
+                    <optgroup label="Client Payments">
+                      <option>Client Invoice Received</option>
+                      <option>Project Milestone</option>
+                      <option>Retainer</option>
+                      <option>Advance Payment</option>
+                    </optgroup>
+                    <optgroup label="Project Costs">
+                      <option>Project Materials</option>
+                      <option>Subcontractor</option>
+                      <option>Project Software</option>
+                      <option>Project Travel</option>
+                    </optgroup>
+                    <optgroup label="Auto Pay">
+                      <option>Software Subscription</option>
+                      <option>Cloud Services</option>
+                      <option>Loan / EMI</option>
+                      <option>Recurring Vendor</option>
+                      <option>Platform Fee</option>
+                    </optgroup>
+                    <optgroup label="Other">
+                      <option>Tax</option>
+                      <option>Investment</option>
+                      <option>Refund</option>
+                      <option>Other</option>
+                    </optgroup>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Date</label>
+                  <input type="date" id="fDate" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Reason / Description</label>
+                <textarea id="fReason"
+                  placeholder="Brief description of this transaction — what it's for, who authorised it, etc."></textarea>
+              </div>
+
+              <div id="recurFields" style="display:none">
+                <div class="divider"><span>Recurring Settings</span></div>
+                <div class="form-row two">
+                  <div class="field">
+                    <label>Frequency</label>
+                    <select id="fFreq">
+                      <option>Weekly</option>
+                      <option selected>Monthly</option>
+                      <option>Quarterly</option>
+                      <option>Annually</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label>Next Due Date</label>
+                    <input type="date" id="fNext" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn-ghost" id="btn-clear" onclick="clearForm()">Clear</button>
+                <button class="btn-gold" id="btn-submit" onclick="submitTransaction()">
+                  <span id="submitLabel">Add Transaction</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── PAGE: LEDGER ─────────────────────────── -->
+      <section class="page" id="page-ledger">
+        <div class="ledger-toolbar">
+          <div class="filter-tabs">
+            <button class="ftab active" id="ftab-all"  onclick="setFilter('all',this)">All</button>
+            <button class="ftab" id="ftab-in"   onclick="setFilter('in',this)">Money In</button>
+            <button class="ftab" id="ftab-out"  onclick="setFilter('out',this)">Money Out</button>
+            <button class="ftab" id="ftab-auto" onclick="setFilter('auto',this)">Auto Pay</button>
+          </div>
+          <div class="ledger-right" style="display:flex; gap:10px; align-items:center;">
+            <input type="date" id="filterDateFrom" class="small-select" onchange="renderLedger()">
+            <span>to</span>
+            <input type="date" id="filterDateTo" class="small-select" onchange="renderLedger()">
+            <select id="filterCat" onchange="renderLedger()" class="small-select">
+              <option value="">All Categories</option>
+            </select>
+            <button class="btn-ghost" onclick="exportCSV()">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-head">
+            <div class="th"></div>
+            <div class="th">Company / Description</div>
+            <div class="th">Category</div>
+            <div class="th">Date</div>
+            <div class="th right">Amount</div>
+            <div class="th right">Type</div>
+            <div class="th"></div>
+          </div>
+          <div id="ledgerRows"><div class="loading pad">Loading...</div></div>
+        </div>
+      </section>
+
+      <!-- ── PAGE: AUTO PAY ─────────────────────── -->
+      <section class="page" id="page-autopay">
+        <div class="autopay-intro">
+          <div class="autopay-intro-icon">↻</div>
+          <div>
+            <div class="autopay-intro-title">Recurring Auto Payments</div>
+            <div class="autopay-intro-sub">All scheduled recurring transactions for Exora</div>
+          </div>
+          <button class="btn-gold" style="margin-left:auto" onclick="processAutopayNow()" id="processBtn">
+            ↻ Process Now
+          </button>
+        </div>
+
+        <div class="table-card blue-border">
+          <div class="table-head auto-head-cols">
+            <div class="th">Description / Company</div>
+            <div class="th">Category</div>
+            <div class="th">Frequency</div>
+            <div class="th">Next Due</div>
+            <div class="th right">Amount / Period</div>
+            <div class="th"></div>
+          </div>
+          <div id="autopayRows"><div class="loading pad">Loading...</div></div>
+        </div>
+
+        <div id="autoSummary" class="auto-summary"></div>
+      </section>
+
+      <!-- ── PAGE: BUDGETS ──────────────────────── -->
+      <section class="page" id="page-budgets">
+        <div class="form-wrap" style="max-width:600px;">
+          <div class="form-card">
+            <div class="form-card-head">
+              <div class="form-card-title">Monthly Budgets</div>
+              <div class="form-card-sub">Set spending limits per category</div>
+            </div>
+            
+            <div class="form-body">
+              <div class="form-row two">
+                <div class="field">
+                  <label>Category</label>
+                  <select id="budgetCat">
+                    <option value="">Select category...</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Monthly Limit (₹)</label>
+                  <input type="number" id="budgetLimit" placeholder="0.00" min="0" step="0.01" />
+                </div>
+              </div>
+              <div class="form-actions">
+                <button class="btn-gold" onclick="saveBudget()">Save Budget</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+          <div class="card-head"><div class="card-title">Current Budget Status</div></div>
+          <div id="budgetStatusList"><div class="loading pad">Loading...</div></div>
+        </div>
+      </section>
+
+      <!-- ── PAGE: SETTINGS ─────────────────────── -->
+      <section class="page" id="page-settings">
+        <div class="form-wrap" style="max-width:500px;">
+          <div class="form-card">
+            <div class="form-card-head">
+              <div class="form-card-title">Change Password</div>
+              <div class="form-card-sub">Update admin login credentials</div>
+            </div>
+            <div class="form-body">
+              <div class="field pw-wrap">
+                <label>Current Password</label>
+                <input type="password" id="pwCurrent" />
+                <button type="button" class="pw-toggle" onclick="togglePw('pwCurrent', this)">👁</button>
+              </div>
+              <div class="field pw-wrap">
+                <label>New Password</label>
+                <input type="password" id="pwNew" />
+                <button type="button" class="pw-toggle" onclick="togglePw('pwNew', this)">👁</button>
+              </div>
+              <div class="field pw-wrap">
+                <label>Confirm New Password</label>
+                <input type="password" id="pwConfirm" />
+                <button type="button" class="pw-toggle" onclick="togglePw('pwConfirm', this)">👁</button>
+              </div>
+              <div class="form-actions">
+                <button class="btn-ghost" onclick="document.getElementById('pwCurrent').value='';document.getElementById('pwNew').value='';document.getElementById('pwConfirm').value='';">Clear</button>
+                <button class="btn-gold" id="btn-changepw" onclick="changePassword()">Update Password</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Confirm modal -->
+  <div class="modal-overlay" id="modalOverlay" style="display:none">
+    <div class="modal">
+      <div class="modal-title">Delete Transaction</div>
+      <div class="modal-body">Are you sure you want to delete this transaction? This cannot be undone.</div>
+      <div class="modal-actions">
+        <button class="btn-ghost" id="btn-cancel-modal" onclick="closeModal()">Cancel</button>
+        <button class="btn-danger" id="modalConfirm">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

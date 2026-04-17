@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EXORA — Login</title>
+  <meta name="description" content="Exora Corporate Finance Tracker — secure admin login">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Jost:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #05010a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Jost', sans-serif;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, rgba(180,100,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 80% 10%, rgba(180,100,255,0.3) 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 80%, rgba(180,100,255,0.35) 0%, transparent 100%),
+        radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.2) 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 50%, rgba(255,255,255,0.15) 0%, transparent 100%),
+        radial-gradient(1px 1px at 20% 90%, rgba(180,100,255,0.25) 0%, transparent 100%),
+        radial-gradient(600px 600px at 50% 50%, rgba(100,0,180,0.08) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .glow-orb {
+      position: fixed; width: 500px; height: 500px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(140,0,255,0.15) 0%, transparent 70%);
+      top: 50%; left: 50%; transform: translate(-50%,-50%);
+      pointer-events: none;
+      animation: pulse-orb 4s ease-in-out infinite;
+    }
+
+    @keyframes pulse-orb {
+      0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 0.6; }
+      50%      { transform: translate(-50%,-50%) scale(1.2); opacity: 1; }
+    }
+
+    .login-card {
+      position: relative; z-index: 10;
+      width: 100%; max-width: 420px; padding: 0 20px;
+      display: flex; flex-direction: column; align-items: center;
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo-wrap { width: 100px; height: 100px; position: relative; margin-bottom: 20px; }
+
+    .logo-ring { width: 100%; height: 100%; animation: spin 12s linear infinite; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .logo-center {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .logo-dot {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: radial-gradient(circle, #cc66ff, #7700cc);
+      box-shadow: 0 0 20px #aa44ff, 0 0 40px rgba(170,68,255,0.4);
+    }
+
+    .brand-pixel {
+      font-family: 'Press Start 2P', monospace; font-size: 28px;
+      color: #aa44ff;
+      text-shadow: 0 0 10px rgba(170,68,255,0.8), 0 0 30px rgba(170,68,255,0.4), 0 0 60px rgba(170,68,255,0.2);
+      letter-spacing: 4px; margin-bottom: 8px;
+      animation: flicker 6s infinite;
+    }
+
+    @keyframes flicker {
+      0%,96%,100% { opacity: 1; }
+      97% { opacity: 0.85; } 98% { opacity: 1; } 99% { opacity: 0.9; }
+    }
+
+    .brand-sub {
+      font-size: 10px; letter-spacing: 5px; text-transform: uppercase;
+      color: rgba(170,68,255,0.6); margin-bottom: 40px;
+    }
+
+    .form-box {
+      width: 100%;
+      background: rgba(20,5,35,0.85);
+      border: 1px solid rgba(170,68,255,0.25);
+      border-radius: 16px; padding: 36px 32px;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.03) inset,
+                  0 20px 60px rgba(0,0,0,0.6),
+                  0 0 40px rgba(120,0,200,0.1);
+      backdrop-filter: blur(12px);
+    }
+
+    .form-title {
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      color: rgba(170,68,255,0.7); margin-bottom: 24px; text-align: center;
+    }
+
+    .error-msg {
+      background: rgba(220,50,50,0.12); border: 1px solid rgba(220,50,50,0.3);
+      border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #ff6b6b;
+      margin-bottom: 18px; display: none; text-align: center;
+    }
+    .error-msg.show { display: block; }
+
+    .field { margin-bottom: 18px; }
+    .field label {
+      display: block; font-size: 9px; font-weight: 700;
+      letter-spacing: 2.5px; text-transform: uppercase;
+      color: rgba(170,68,255,0.6); margin-bottom: 8px;
+    }
+    .field input {
+      width: 100%; background: rgba(10,2,20,0.8);
+      border: 1px solid rgba(170,68,255,0.2); border-radius: 8px;
+      padding: 13px 16px; color: #e8e0f5; font-family: 'Jost', sans-serif;
+      font-size: 14px; outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .field input:focus {
+      border-color: rgba(170,68,255,0.7);
+      box-shadow: 0 0 0 3px rgba(170,68,255,0.12), 0 0 20px rgba(170,68,255,0.1);
+    }
+    .field input::placeholder { color: rgba(150,120,200,0.35); }
+
+    #loginBtn {
+      width: 100%; margin-top: 8px; padding: 14px;
+      background: linear-gradient(135deg, #7700cc, #aa44ff);
+      border: none; border-radius: 8px; color: #fff;
+      font-family: 'Press Start 2P', monospace; font-size: 10px;
+      letter-spacing: 2px; cursor: pointer; transition: all 0.25s;
+      box-shadow: 0 6px 24px rgba(120,0,220,0.35);
+    }
+    #loginBtn:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(120,0,220,0.5); background: linear-gradient(135deg,#8800ee,#bb55ff); }
+    #loginBtn:active { transform: translateY(0); }
+    #loginBtn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .login-footer { margin-top: 24px; font-size: 10px; letter-spacing: 1px; color: rgba(120,80,180,0.5); text-align: center; }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%      { transform: translateX(-8px); }
+      40%      { transform: translateX(8px); }
+      60%      { transform: translateX(-5px); }
+      80%      { transform: translateX(5px); }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="glow-orb"></div>
+
+  <div class="login-card">
+    <div class="logo-wrap">
+      <svg class="logo-ring" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <g fill="none" stroke="#aa44ff" stroke-width="3.5" stroke-linecap="round" filter="url(#glow)">
+          <defs>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="2" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(0   50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(18  50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(36  50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(54  50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(72  50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(90  50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(108 50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(126 50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(144 50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(162 50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(180 50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(198 50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(216 50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(234 50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(252 50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(270 50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(288 50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(306 50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(324 50 50)"/>
+          <line x1="50" y1="18" x2="50" y2="8" transform="rotate(342 50 50)"/>
+        </g>
+      </svg>
+      <div class="logo-center"><div class="logo-dot"></div></div>
+    </div>
+
+    <div class="brand-pixel">EXORA</div>
+    <div class="brand-sub">Finance Tracker</div>
+
+    <div class="form-box" id="formBox">
+      <div class="form-title">Admin Login</div>
+      <div class="error-msg" id="errMsg">Invalid username or password</div>
+      <form id="loginForm" onsubmit="doLogin(event)">
+        <div class="field">
+          <label>Username</label>
+          <input type="text" id="username" placeholder="Enter username" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="password" placeholder="Enter password" autocomplete="current-password" required>
+        </div>
+        <button id="loginBtn" type="submit">LOGIN</button>
+      </form>
+    </div>
+
+    <div class="login-footer">© 2026 EXORA · Corporate Finance</div>
+  </div>
+
+  <script>
+    async function doLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const err = document.getElementById('errMsg');
+      const box = document.getElementById('formBox');
+      err.classList.remove('show');
+      btn.disabled = true;
+      btn.textContent = 'LOGGING IN...';
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value,
+            password: document.getElementById('password').value
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          window.location.href = '/dashboard';
+        } else {
+          err.classList.add('show');
+          btn.disabled = false;
+          btn.textContent = 'LOGIN';
+          box.style.animation = 'none';
+          void box.offsetHeight;
+          box.style.animation = 'shake 0.4s ease';
+        }
+      } catch (ex) {
+        err.textContent = 'Server unreachable. Please try again.';
+        err.classList.add('show');
+        btn.disabled = false;
+        btn.textContent = 'LOGIN';
+      }
+    }
+  </script>
+</body>
+</html>
